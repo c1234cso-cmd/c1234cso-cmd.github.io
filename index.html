@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>我的販售與收購</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                 "Microsoft JhengHei", sans-serif;
+    background: #f8f3ed;
+    color: #332d29;
+}
+
+/* 頂部 */
+.header {
+    background: #e4d3c3;
+    padding: 28px 22px 24px;
+    border-bottom: 1px solid #d2bda9;
+}
+
+.profile {
+    max-width: 900px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: white;
+    border: 3px solid rgba(255,255,255,.7);
+}
+
+.profile-text {
+    flex: 1;
+}
+
+.shop-name {
+    font-size: 27px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.shop-categories {
+    color: #81766d;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.admin-btn {
+    border: 1px solid #bca48f;
+    background: rgba(255,255,255,.22);
+    color: #4c4037;
+    border-radius: 17px;
+    padding: 12px 16px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+/* 主要內容 */
+.container {
+    max-width: 900px;
+    margin: auto;
+    padding: 35px 20px 70px;
+}
+
+.notice {
+    color: #938980;
+    line-height: 1.9;
+    margin-bottom: 30px;
+}
+
+.notice-important {
+    font-size: 18px;
+    color: #746961;
+    margin-top: 12px;
+}
+
+/* 搜尋 */
+.search-box {
+    width: 100%;
+    padding: 18px 20px;
+    border: 1px solid #d9c9bb;
+    background: white;
+    border-radius: 18px;
+    outline: none;
+    font-size: 17px;
+    color: #3c342e;
+}
+
+.search-box:focus {
+    border-color: #c6a98f;
+    box-shadow: 0 0 0 3px rgba(198,169,143,.13);
+}
+
+/* 分類 */
+.categories {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 18px 0 10px;
+    scrollbar-width: none;
+}
+
+.categories::-webkit-scrollbar {
+    display: none;
+}
+
+.category-btn {
+    flex: 0 0 auto;
+    border: 1px solid #d8c8ba;
+    background: #f5eee7;
+    color: #51473f;
+    padding: 12px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.category-btn.active {
+    background: #cba98d;
+    color: white;
+    border-color: #cba98d;
+}
+
+/* 商品區 */
+.section-title {
+    margin-top: 30px;
+    font-size: 30px;
+    margin-bottom: 5px;
+}
+
+.product-count {
+    color: #91857c;
+    margin-bottom: 25px;
+}
+
+.products {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.product {
+    background: rgba(255,255,255,.7);
+    border: 1px solid #dfd0c4;
+    border-radius: 22px;
+    overflow: hidden;
+    padding: 14px;
+}
+
+.product img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 15px;
+    background: #eee7e0;
+}
+
+.tag {
+    display: inline-block;
+    margin-top: 13px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid #d3bca8;
+    color: #766356;
+    font-size: 12px;
+}
+
+.product-name {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 10px 2px 4px;
+}
+
+.price {
+    color: #a0775c;
+    font-weight: 700;
+    margin: 0 2px 7px;
+}
+
+.description {
+    color: #8d8279;
+    font-size: 13px;
+    margin: 0 2px 5px;
+}
+
+/* 沒搜尋結果 */
+.empty {
+    display: none;
+    text-align: center;
+    padding: 50px 10px;
+    color: #9c9188;
+}
+
+/* 管理員視窗 */
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 999;
+}
+
+.modal-box {
+    background: #fffaf5;
+    width: 100%;
+    max-width: 360px;
+    border-radius: 22px;
+    padding: 25px;
+}
+
+.modal-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 18px;
+}
+
+.modal input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #d7c6b7;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    font-size: 15px;
+}
+
+.login-btn {
+    width: 100%;
+    border: 0;
+    background: #c29d80;
+    color: white;
+    border-radius: 12px;
+    padding: 14px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.close-btn {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: #91867e;
+    padding: 12px;
+    cursor: pointer;
+}
+
+/* 手機 */
+@media (max-width: 600px) {
+    .header {
+        padding: 24px 18px 20px;
+    }
+
+    .avatar {
+        width: 52px;
+        height: 52px;
+    }
+
+    .shop-name {
+        font-size: 23px;
+    }
+
+    .shop-categories {
+        font-size: 12px;
+    }
+
+    .admin-btn {
+        padding: 10px 12px;
+    }
+
+    .container {
+        padding: 28px 16px 60px;
+    }
+
+    .products {
+        grid-template-columns: 1fr;
+    }
+
+    .section-title {
+        font-size: 27px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="profile">
+
+        <img
+            class="avatar"
+            src="https://placehold.co/100x100?text=ME"
+            alt="頭像"
+        >
+
+        <div class="profile-text">
+            <div class="shop-name">我的商店</div>
+
+            <div class="shop-categories">
+                新家具・家具・花盆・戒指限男・戒指限女・
+                作物限男・作物限女・收購區
+            </div>
+        </div>
+
+        <button class="admin-btn" onclick="openLogin()">
+            管理員登入
+        </button>
+
+    </div>
+</header>
+
+
+<main class="container">
+
+    <div class="notice">
+        男女皆可交易，未滿百可糖；主要收T
+
+        <div class="notice-important">
+            戒指的話，情侶等級須由買家出
+        </div>
+    </div>
+
+
+    <input
+        id="search"
+        class="search-box"
+        type="text"
+        placeholder="搜尋商品名稱..."
+        oninput="filterProducts()"
+    >
+
+
+    <div class="categories">
+
+        <button class="category-btn active"
+                onclick="selectCategory('全部', this)">
+            全部
+        </button>
+
+        <button class="category-btn"
+                onclick="selectCategory('新家具', this)">
+            新家具
+        </button>
+
+        <button class="category-btn"
+                onclick="selectCategory('家具', this)">
+            家具
+        </button>
+
+        <button class="category-btn"
+                onclick="selectCategory('花盆', this)">
+            花盆
+        </button>
+
+        <button class="category-btn"
+                onclick="selectCategory('戒指限男', this)">
+            戒指限男
+        </button>
+
+        <button class="category-btn"
+                onclick="selectCategory('戒指限女', this)">
+            戒指限女
+        </button>
+
+        <button class="category-btn"
+                onclick="selectCategory('作物限男', this)">
+            作物限男
+        </button>
+
+        <button class="category-btn"
+                onclick="selectCategory('作物限女', this)">
+            作物限女
+        </button>
+
+        <button class="category-btn"
+                onclick="selectCategory('收購區', this)">
+            收購區
+        </button>
+
+    </div>
+
+
+    <h1 id="categoryTitle" class="section-title">
+        全部商品
+    </h1>
+
+    <div id="productCount" class="product-count"></div>
+
+
+    <div id="products" class="products">
+
+        <!-- 商品 1 -->
+        <div class="product"
+             data-category="家具"
+             data-name="我的庭園地 白色">
+
+            <img
+                src="https://placehold.co/600x600/f0e7df/765f50?text=商品圖片"
+                alt="商品"
+            >
+
+            <span class="tag">家具</span>
+
+            <div class="product-name">
+                我的庭園地－白色
+            </div>
+
+            <div class="price">
+                100 T
+            </div>
+
+            <p class="description">
+                有需要請私訊
+            </p>
+
+        </div>
+
+
+        <!-- 商品 2 -->
+        <div class="product"
+             data-category="花盆"
+             data-name="粉色花盆">
+
+            <img
+                src="https://placehold.co/600x600/f0e7df/765f50?text=商品圖片"
+                alt="商品"
+            >
+
+            <span class="tag">花盆</span>
+
+            <div class="product-name">
+                粉色花盆
+            </div>
+
+            <div class="price">
+                5 T
+            </div>
+
+            <p class="description">
+                可直接交易
+            </p>
+
+        </div>
+
+
+        <!-- 商品 3 -->
+        <div class="product"
+             data-category="戒指限女"
+             data-name="情侶戒指">
+
+            <img
+                src="https://placehold.co/600x600/f0e7df/765f50?text=商品圖片"
+                alt="商品"
+            >
+
+            <span class="tag">戒指限女</span>
+
+            <div class="product-name">
+                情侶戒指
+            </div>
+
+            <div class="price">
+                150 T
+            </div>
+
+            <p class="description">
+                情侶等級由買家出
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div id="empty" class="empty">
+        找不到商品
+    </div>
+
+</main>
+
+
+<!-- 管理員登入 -->
+<div id="loginModal" class="modal">
+
+    <div class="modal-box">
+
+        <div class="modal-title">
+            管理員登入
+        </div>
+
+        <input
+            id="adminPassword"
+            type="password"
+            placeholder="輸入管理員密碼"
+        >
+
+        <button class="login-btn"
+                onclick="adminLogin()">
+            登入
+        </button>
+
+        <button class="close-btn"
+                onclick="closeLogin()">
+            取消
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+let currentCategory = "全部";
+
+
+function selectCategory(category, button) {
+
+    currentCategory = category;
+
+    document.querySelectorAll(".category-btn")
+        .forEach(btn => btn.classList.remove("active"));
+
+    button.classList.add("active");
+
+    document.getElementById("categoryTitle").textContent =
+        category === "全部"
+        ? "全部商品"
+        : category;
+
+    filterProducts();
+}
+
+
+function filterProducts() {
+
+    const keyword =
+        document.getElementById("search")
+        .value
+        .toLowerCase()
+        .trim();
+
+    const products =
+        document.querySelectorAll(".product");
+
+    let count = 0;
+
+
+    products.forEach(product => {
+
+        const name =
+            product.dataset.name.toLowerCase();
+
+        const category =
+            product.dataset.category;
+
+
+        const categoryMatch =
+            currentCategory === "全部" ||
+            category === currentCategory;
+
+
+        const searchMatch =
+            name.includes(keyword);
+
+
+        if (categoryMatch && searchMatch) {
+
+            product.style.display = "block";
+            count++;
+
+        } else {
+
+            product.style.display = "none";
+
+        }
+
+    });
+
+
+    document.getElementById("productCount")
+        .textContent = count + " 件商品";
+
+
+    document.getElementById("empty")
+        .style.display =
+        count === 0 ? "block" : "none";
+}
+
+
+function openLogin() {
+
+    document.getElementById("loginModal")
+        .style.display = "flex";
+
+}
+
+
+function closeLogin() {
+
+    document.getElementById("loginModal")
+        .style.display = "none";
+
+}
+
+
+/*
+ 注意：
+ 這只是示範用登入。
+ 真正的管理員密碼不能直接寫在 GitHub Pages 前端。
+*/
+function adminLogin() {
+
+    const password =
+        document.getElementById("adminPassword").value;
+
+    if (password === "1234") {
+
+        alert("登入成功！");
+
+        closeLogin();
+
+    } else {
+
+        alert("密碼錯誤");
+
+    }
+
+}
+
+
+filterProducts();
+
+</script>
+
+</body>
+</html>
